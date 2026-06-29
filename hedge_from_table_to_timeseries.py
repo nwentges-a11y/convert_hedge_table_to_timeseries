@@ -19,6 +19,11 @@ DEFAULT_DATA_DIR = Path(r"C:\Users\nwent\OneDrive\Arbeit\Projects\Hedging\utils\
 DEFAULT_COVERAGE_PATH = DEFAULT_DATA_DIR / "hedge_instruments_coverage.parquet"
 DEFAULT_METADATA_PATH = DEFAULT_DATA_DIR / "hedge_instruments_metadata.parquet"
 
+# Optional in-code defaults for output window.
+# Set to values like "2028-01-01" / "2028-12-31" or keep None.
+DEFAULT_OUTPUT_START_DATE: str | None = None
+DEFAULT_OUTPUT_END_DATE: str | None = None
+
 OUTPUT_FREQUENCY_MAP = {
     "1/4-hourly": "15min",
     "hourly": "h",
@@ -311,8 +316,22 @@ def build_parser() -> argparse.ArgumentParser:
         default="hourly",
         help="Output frequency: 1/4-hourly, hourly, or daily",
     )
-    parser.add_argument("--start-date", default=None, help="Optional output start date")
-    parser.add_argument("--end-date", default=None, help="Optional output end date")
+    parser.add_argument(
+        "--start-date",
+        default=DEFAULT_OUTPUT_START_DATE,
+        help=(
+            "Optional output start date "
+            f"(default: {DEFAULT_OUTPUT_START_DATE if DEFAULT_OUTPUT_START_DATE else 'None'})"
+        ),
+    )
+    parser.add_argument(
+        "--end-date",
+        default=DEFAULT_OUTPUT_END_DATE,
+        help=(
+            "Optional output end date "
+            f"(default: {DEFAULT_OUTPUT_END_DATE if DEFAULT_OUTPUT_END_DATE else 'None'})"
+        ),
+    )
     parser.add_argument(
         "--list-products",
         action="store_true",
