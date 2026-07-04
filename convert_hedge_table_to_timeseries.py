@@ -40,8 +40,9 @@ HARD_METADATA_PATH = Path(r"C:\Users\nwent\OneDrive\Arbeit\Projects\Hedging\util
 #HARD_COVERAGE_DATA_DIR = Path("/Volumes/catalog/schema/volume/hedging")
 #HARD_METADATA_PATH = Path("/Volumes/catalog/schema/volume/hedging/hedge_instruments_metadata.parquet")
 
-# Exact input file to process (single hardcoded file mode).
-HARD_INPUT_TABLE = HARD_INPUT_DIR / "cost_neutral_hedge_20260624_074247.xlsx"
+# Input file handling:
+# The script auto-selects the single Excel file in HARD_INPUT_DIR.
+# If there are 0 or more than 1 Excel files, it raises a clear error.
 
 # Output period used for coverage loading and filename token.
 # Required format: YYYY-MM-DD
@@ -98,6 +99,25 @@ def _read_hedge_table(path: Path, sheet_name: str | None) -> pd.DataFrame:
             return pd.read_excel(path, sheet_name=sheet_name)
         return pd.read_excel(path)
     raise ValueError(f"Unsupported hedge table format: {path.suffix}. Expected an Excel file.")
+
+
+def _resolve_single_input_excel(input_dir: Path) -> Path:
+    """Return the only Excel file in input_dir, otherwise raise a clear error."""
+    excel_files = sorted(
+        [p for p in input_dir.iterdir() if p.is_file() and p.suffix.lower() in {".xlsx", ".xlsm", ".xls"}]
+    )
+    if not excel_files:
+        raise FileNotFoundError(
+            f"No Excel file found in input directory: {input_dir}. "
+            "Put exactly one .xlsx/.xlsm/.xls file there."
+        )
+    if len(excel_files) > 1:
+        names = ", ".join(p.name for p in excel_files)
+        raise ValueError(
+            f"Found multiple Excel files in input directory: {input_dir}. "
+            f"Keep exactly one file. Found: {names}"
+        )
+    return excel_files[0]
 
 
 def _read_coverage_for_period(
@@ -399,7 +419,7 @@ def run_conversion() -> dict[str, object]:
     This entry point is designed for notebook environments (for example
     Databricks) where terminal argument parsing is inconvenient.
     """
-    input_table = HARD_INPUT_TABLE
+    input_table = _resolve_single_input_excel(HARD_INPUT_DIR)
     output_file = HARD_OUTPUT_FILE
     output_dir = HARD_OUTPUT_DIR
     sheet = DEFAULT_SHEET_NAME
