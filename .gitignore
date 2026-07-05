@@ -8,10 +8,14 @@ venv/
 
 # Data files
 *.parquet
+*.csv
 *.xlsx
 *.xlsm
 *.xls
-*.csv
+
+# Keep the holiday calendar CSV tracked
+!utils/data/german_public_holidays_2021_2031.csv
+
 
 # OS/editor
 .DS_Store
